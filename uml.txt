@@ -1,0 +1,73 @@
+@startuml
+package "Strategy" {
+    interface TaxStrategy {
+        + calculateTax(value : double) : double
+    }
+
+    class TaxContext {
+        - strategy : TaxStrategy
+        + setStrategy(strategy : TaxStrategy) : void
+        + execute(value : double) : double
+    }
+
+    class USTaxStrategy {
+        + calculateTax(value : double) : double
+    }
+
+    class EUTaxStrategy {
+        + calculateTax(value : double) : double
+    }
+
+    class BrazilTaxStrategy {
+        + calculateTax(value : double) : double
+    }
+
+    class ChinaTaxStrategy {
+        + calculateTax(value : double) : double
+    }
+
+    TaxContext --> TaxStrategy : usa
+    USTaxStrategy ..|> TaxStrategy
+    EUTaxStrategy ..|> TaxStrategy
+    BrazilTaxStrategy ..|> TaxStrategy
+    ChinaTaxStrategy ..|> TaxStrategy
+}
+
+package "Command" {
+    interface TaxCommand {
+        + execute() : void
+        + undo() : void
+    }
+
+    class ExportCommand {
+        - context : TaxContext
+        - value : double
+        - lastTax : double
+        + ExportCommand(context : TaxContext, value : double)
+        + execute() : void
+        + undo() : void
+    }
+
+    class TaxManager {
+        - history : Stack<TaxCommand>
+        + executeCommand(command : TaxCommand) : void
+        + undoLastCommand() : void
+    }
+
+    ExportCommand ..|> TaxCommand
+    ExportCommand --> TaxContext : usa
+    TaxManager o--> TaxCommand : mantiene historial
+}
+
+class Main {
+    + main(args : String[]) : void
+}
+
+Main --> TaxContext
+Main --> TaxManager
+Main --> USTaxStrategy
+Main --> EUTaxStrategy
+Main --> BrazilTaxStrategy
+Main --> ChinaTaxStrategy
+Main --> ExportCommand
+@enduml
